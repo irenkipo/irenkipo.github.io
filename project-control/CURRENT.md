@@ -1,6 +1,7 @@
 # SITE CURRENT
 
 - Status: PRODUCTION LOCKED — final site closeout 2026-09-25
+- 2026-11-30 book reader destinations delta: at the reader page `/read/`, add two explicit links below the chapter index: LitRes (`https://www.litres.ru/74382683/`) and Google Play Books (`https://play.google.com/store/books/details?id=H3oUEgAAQBAJ`). The existing free on-site reading route, chapter order, literary text, typography, palette, spacing, artwork and controls remain unchanged. This is an owner-requested navigation addition, not a change to the book itself.
 - Production baseline: `cc1574cb5d474f3bc02da456b4a616705ca4a22b`
 - Rollback branch: `site-rollback-final-2026-09-25` -> `cc1574cb5d474f3bc02da456b4a616705ca4a22b`
 - Public URL: <https://irenkipo.github.io/>
