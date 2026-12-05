@@ -174,3 +174,5 @@
 
 
 - 2026-11-28 Instagram OAuth callback deployment repair: restore the existing noindex `/instagram-oauth-callback.html` helper to the canonical Pages build by sourcing it from `src/site/` and copying it into `dist/`. This is technical OAuth plumbing for the one-time authorization-code return only; no visible homepage/profile design or publishing behavior changes. Explicit owner approval recorded for PR #103 exact head `753fc7f4daaf733d72af86e35833d103339405d4`.
+
+- 2026-12-05 owner request «и делай рубрику заметки!» authorizes restoring the existing notes section. Add ED018 and ED006 from exact author-approved Telegram/Facebook text variants (October 30 explicit release, verified Telegram posts /44 and /45) to the site archive with actual site publication date December 5. Replace standalone reading CTA with existing generated article CTA; no body rewrites. No homepage geometry, CSS, book, audio, consent, or social calendar changes. Newsletter false for both; no new social sends authorized by this change. Keep P19 pinned homepage preview. New drafts remain separate; no claim of approval of all future notes.
