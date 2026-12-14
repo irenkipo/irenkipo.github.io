@@ -92,6 +92,7 @@ def build() -> None:
     DIST.mkdir()
 
     copy_file(SRC / "site" / "index.html", DIST / "index.html")
+    copy_file(SRC / "site" / "vista" / "index.html", DIST / "vista" / "index.html")
     copy_file(SRC / "site" / "404.html", DIST / "404.html")
     copy_file(SRC / "site" / "audio-test.html", DIST / "audio-test.html")
     copy_file(SRC / "site" / "unsubscribe.html", DIST / "unsubscribe.html")
@@ -108,6 +109,7 @@ def build() -> None:
     sitemap_sources = [
         (f"{BASE_URL}/", SRC / "site" / "index.html"),
         (f"{BASE_URL}/read/", SRC / "read" / "index.html"),
+        (f"{BASE_URL}/vista/", SRC / "site" / "vista" / "index.html"),
     ]
     sitemap_sources.extend(
         (f"{BASE_URL}/read/{chapter}/", SRC / "read" / chapter / "index.html")
