@@ -180,3 +180,4 @@
 - 2026-12-17: the existing Notes build publishes ALT-001, «Парадоксальный апокалипсис на кухне», under «Всё хорошо. Альтернативные реальности». The exact approved story is separate from the novel and links to its first chapter, audiobook and LitRes. Homepage design, all eleven novel chapters, media and deployment workflow remain unchanged.
 
 - 2026-12-17: at the owner’s request, the Notes block opens the homepage. It shows the newest approved note by publication date (not a pinned post) and a direct link to Book 1 on Litres. Remove the stray literal paragraph separator at the previous Notes location. The full Notes index, prose, other links and deployment checks are unchanged.
+- Visual QA compares all other blocks unchanged and independently verifies the newest Notes card, top placement and direct Litres link.
