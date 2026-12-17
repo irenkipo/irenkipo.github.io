@@ -166,7 +166,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             '<h2 id="notes-title">Заметки</h2></header>'
             + latest
             + '<div class="actions"><a class="button secondary" href="/notes/">Все заметки</a>'
-            + '<a class="button secondary" href="https://www.litres.ru/74382683/">«В зоне видимости» на Литрес</a></div></section>'
+            + '<a class="button secondary" href="https://www.litres.ru/74382683/" target="_blank" rel="noopener noreferrer">«В зоне видимости» на Литрес</a></div></section>'
         )
         marker = "<!-- NOTES_LATEST -->"
         if marker not in home:
