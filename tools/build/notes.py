@@ -81,18 +81,29 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
         published_on = item["published_on"]
         canonical = f"{base_url}/notes/{slug}/"
         paragraphs = "".join(f"<p>{escape(str(p))}</p>" for p in item.get("body", []))
+        collection = item.get("collection")
+        eyebrow = escape(collection) if collection else "О КНИГЕ И ВОКРУГ НЕЁ"
+        byline = f'<p>{escape(item["author"])}</p>' if collection else ''
+        book_actions = (
+            f'<a class="button primary" href="{base_url}/read/chapter-01/">Читать первую главу</a>'
+            f'<a class="button secondary" href="{base_url}/#audio">Аудиокнига</a>'
+            '<a class="button secondary" href="https://www.litres.ru/74382683/">В зоне видимости на Литрес</a>'
+            if collection else
+            f'<a class="button primary" href="{base_url}/read/">Читать «В зоне видимости» бесплатно</a>'
+            f'<a class="button secondary" href="{base_url}/">О книге</a>'
+        )
         article_html = (
             _head(title, description, canonical, base_url)
             + _header(base_url)
             + '<main id="content">'
             + '<article class="section">'
-            + '<p class="eyebrow">О КНИГЕ И ВОКРУГ НЕЁ</p>'
+            + f'<p class="eyebrow">{eyebrow}</p>'
             + f'<h1>{escape(title)}</h1>'
+            + byline
             + f'<p><time datetime="{escape(published_on)}">{escape(published_on)}</time></p>'
             + f'<div class="approved-description">{paragraphs}</div>'
             + '<div class="actions">'
-            + f'<a class="button primary" href="{base_url}/read/">Читать «В зоне видимости» бесплатно</a>'
-            + f'<a class="button secondary" href="{base_url}/">О книге</a>'
+            + book_actions
             + '</div></article></main>'
             + _footer(base_url)
         )
@@ -101,12 +112,13 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
         article_path.write_text(article_html, encoding="utf-8")
         sitemap_sources.append((canonical, manifest_path))
 
+        card_cta = "Читать рассказ" if collection else "Читать заметку"
         cards.append(
             '<article class="reader-review">'
             f'<p class="review-kind">{escape(published_on)}</p>'
             f'<h3><a href="/notes/{escape(slug)}/">{escape(title)}</a></h3>'
             f'<p>{escape(description)}</p>'
-            f'<p><a href="/notes/{escape(slug)}/">Читать заметку</a></p>'
+            f'<p><a href="/notes/{escape(slug)}/">{card_cta}</a></p>'
             '</article>'
         )
 
