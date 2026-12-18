@@ -102,6 +102,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             + byline
             + f'<p><time datetime="{escape(published_on)}">{escape(published_on)}</time></p>'
             + f'<div class="approved-description">{paragraphs}</div>'
+            + ('<p>Герои рассказа — семья Ланских из серии романов «Всё хорошо».</p><p>Рассказ написан для творческого конкурса <a href="https://t.me/LitResPublishing">@LitResPublishing</a>.</p>' if item.get("contest_attribution") else '')
             + '<div class="actions">'
             + book_actions
             + '</div></article></main>'
