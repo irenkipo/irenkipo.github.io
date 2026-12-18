@@ -146,6 +146,13 @@ async function visualCompare(browser, viewport, name) {
   await Promise.all([production, candidate].map(page => page.evaluate(() => {
     document.querySelector('#contacts .social-links a[href="https://www.tiktok.com/@irenkipo"]')?.remove();
     document.querySelector("#feedback")?.remove();
+    // The owner's Notes placement/card change is checked on the unmodified build below.
+    // Remove just that block on both sides when comparing the rest of the design.
+    const notes = document.querySelector("main > #notes");
+    if (notes?.nextSibling?.nodeType === Node.TEXT_NODE && notes.nextSibling.textContent.trim() === "\\n") {
+      notes.nextSibling.remove(); // Old homepage accidentally rendered a literal \n.
+    }
+    notes?.remove();
     // Only the bookstore CTA group is an approved visible delta; all other sections stay locked.
     const bookLinks = document.querySelector(".litres-section");
     if (bookLinks) { bookLinks.style.visibility = "hidden"; }
@@ -343,6 +350,15 @@ async function testAnalyticsRuntime(browser) {
     if (!indexHtml.includes(googlePlayCta) || !fs.readFileSync(path.join(repoRoot, "src/site/index.html"), "utf8").includes(googlePlayCta)) failures.push("approved Google Play reading link missing from source or dist");
     if (indexHtml.includes('https://www.tiktok.com/@irenkipo') || /<a[^>]*>TikTok<\/a>/i.test(indexHtml)) failures.push("retired TikTok profile link leaked into homepage");
     if (obsoleteSubscriptionConfig) failures.push("obsolete subscription config shipped in dist");
+    const noteLinks = html => [...html.matchAll(/<h3><a href="(\/notes\/[^"]+\/)">/g)].map(match => match[1]);
+    const notesSection = indexHtml.match(/<main id="content">\s*(<section [^>]*id="notes"[\s\S]*?<\/section>)/)?.[1];
+    const archiveNotes = noteLinks(fs.readFileSync(path.join(root, "notes/index.html"), "utf8"));
+    const homeNotes = notesSection ? noteLinks(notesSection) : [];
+    if (!notesSection
+      || homeNotes.length !== (archiveNotes.length ? 1 : 0)
+      || homeNotes[0] !== archiveNotes[0]
+      || !notesSection.includes('href="https://www.litres.ru/74382683/"')
+      || indexHtml.includes("</section>\\n<section")) failures.push("homepage: newest published note first, direct Litres link and no literal separator");
 
     const report = { pass: failures.length === 0, failures, results, downloadChecks, sitemapUrlCount: sitemapUrls.length, forbiddenDist, hashFailures, visual, analyticsRuntime, attributionRuntime, readStartRuntime };
     fs.writeFileSync(path.join(reportDir, "site-qa.json"), JSON.stringify(report, null, 2));

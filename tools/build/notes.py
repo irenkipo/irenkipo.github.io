@@ -102,6 +102,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             + byline
             + f'<p><time datetime="{escape(published_on)}">{escape(published_on)}</time></p>'
             + f'<div class="approved-description">{paragraphs}</div>'
+            + ('<p>Герои рассказа — семья Ланских из серии романов «Всё хорошо».</p><p>Рассказ написан для творческого конкурса <a href="https://t.me/LitResPublishing">@LitResPublishing</a>.</p>' if item.get("contest_attribution") else '')
             + '<div class="actions">'
             + book_actions
             + '</div></article></main>'
@@ -159,13 +160,14 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
     home_path = dist / "index.html"
     if home_path.exists():
         home = home_path.read_text(encoding="utf-8")
-        latest = next((card for card, note in zip(cards, items) if note.get("content_id") == "P19"), cards[0] if cards else "")
+        latest = cards[0] if cards else ""
         block = (
             '<section class="section reviews-section" id="notes" aria-labelledby="notes-title">'
             '<header class="reviews-heading"><p class="eyebrow">О КНИГЕ И ВОКРУГ НЕЁ</p>'
             '<h2 id="notes-title">Заметки</h2></header>'
             + latest
-            + '<div class="actions"><a class="button secondary" href="/notes/">Все заметки</a></div></section>'
+            + '<div class="actions"><a class="button secondary" href="/notes/">Все заметки</a>'
+            + '<a class="button secondary" href="https://www.litres.ru/74382683/" target="_blank" rel="noopener noreferrer">«В зоне видимости» на Литрес</a></div></section>'
         )
         marker = "<!-- NOTES_LATEST -->"
         if marker not in home:
