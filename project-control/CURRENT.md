@@ -183,3 +183,5 @@
 - Visual QA compares all other blocks unchanged and independently verifies the newest Notes card, top placement and direct Litres link.
 
 - 2026-12-18: incorporate ALT-001 contest attribution and exact story revision from PR #109 into the latest-note release; retain direct LitRes link and scoped visual QA. Owner approval gate remains intact.
+
+- 2026-12-18 correction: restore Notes to its original position immediately before the next-book section; newest-first applies only within Notes. Retain direct LitRes link, contest story and all other design. QA checks original placement and latest card.
