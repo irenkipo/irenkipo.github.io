@@ -351,14 +351,14 @@ async function testAnalyticsRuntime(browser) {
     if (indexHtml.includes('https://www.tiktok.com/@irenkipo') || /<a[^>]*>TikTok<\/a>/i.test(indexHtml)) failures.push("retired TikTok profile link leaked into homepage");
     if (obsoleteSubscriptionConfig) failures.push("obsolete subscription config shipped in dist");
     const noteLinks = html => [...html.matchAll(/<h3><a href="(\/notes\/[^"]+\/)">/g)].map(match => match[1]);
-    const notesSection = indexHtml.match(/<main id="content">\s*(<section [^>]*id="notes"[\s\S]*?<\/section>)/)?.[1];
+    const notesSection = indexHtml.match(/(<section [^>]*id="notes"[\s\S]*?<\/section>)\s*<section class="section next-book" id="texts"/)?.[1];
     const archiveNotes = noteLinks(fs.readFileSync(path.join(root, "notes/index.html"), "utf8"));
     const homeNotes = notesSection ? noteLinks(notesSection) : [];
     if (!notesSection
       || homeNotes.length !== (archiveNotes.length ? 1 : 0)
       || homeNotes[0] !== archiveNotes[0]
       || !notesSection.includes('href="https://www.litres.ru/74382683/"')
-      || indexHtml.includes("</section>\\n<section")) failures.push("homepage: newest published note first, direct Litres link and no literal separator");
+      || indexHtml.includes("</section>\\n<section")) failures.push("homepage: notes in original position, newest published note, direct Litres link and no literal separator");
 
     const report = { pass: failures.length === 0, failures, results, downloadChecks, sitemapUrlCount: sitemapUrls.length, forbiddenDist, hashFailures, visual, analyticsRuntime, attributionRuntime, readStartRuntime };
     fs.writeFileSync(path.join(reportDir, "site-qa.json"), JSON.stringify(report, null, 2));
