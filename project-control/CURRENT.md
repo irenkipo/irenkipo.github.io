@@ -185,3 +185,5 @@
 - 2026-12-18: incorporate ALT-001 contest attribution and exact story revision from PR #109 into the latest-note release; retain direct LitRes link and scoped visual QA. Owner approval gate remains intact.
 
 - 2026-12-18 correction: restore Notes to its original position immediately before the next-book section; newest-first applies only within Notes. Retain direct LitRes link, contest story and all other design. QA checks original placement and latest card.
+
+- 2026-12-20: explicit owner release ALT-001 full 4:55 video. The approved story page adds a native HTML5 video player above the unchanged story. Full media is reconstructed from 11 source parts and checked against SHA256 `14c0647d1351049cdd9b516ad898f7da0478d475cb05099552c599b2efaa3caf` in the build. No book, other notes, reader, or homepage layout changes.

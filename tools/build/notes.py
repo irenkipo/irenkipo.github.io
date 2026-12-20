@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from email.utils import format_datetime
 from html import escape
 import json
+import hashlib
 from pathlib import Path
 
 
@@ -92,6 +93,27 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             f'<a class="button primary" href="{base_url}/read/">Читать «В зоне видимости» бесплатно</a>'
             f'<a class="button secondary" href="{base_url}/">О книге</a>'
         )
+        video_html = ""
+        if item.get("content_id") == "ALT-001":
+            # Exact author-approved 295.261-second publication master.
+            parts_dir = src / "notes" / "alt001-media"
+            parts = [parts_dir / f"full.{index:02d}.bin" for index in range(11)]
+            video_file = dist / "assets" / "approved" / "alt001-tort-na-zavtrak.mp4"
+            video_file.parent.mkdir(parents=True, exist_ok=True)
+            digest = hashlib.sha256()
+            with video_file.open("wb") as output:
+                for part in parts:
+                    with part.open("rb") as source:
+                        while block := source.read(1048576):
+                            output.write(block)
+                            digest.update(block)
+            if digest.hexdigest() != "14c0647d1351049cdd9b516ad898f7da0478d475cb05099552c599b2efaa3caf":
+                raise RuntimeError("ALT-001 approved video checksum mismatch")
+            video_html = (
+                '<video controls playsinline preload="metadata" '
+                'class="alt001-video" '
+                'src="/assets/approved/alt001-tort-na-zavtrak.mp4"></video>'
+            )
         article_html = (
             _head(title, description, canonical, base_url)
             + _header(base_url)
@@ -101,6 +123,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             + f'<h1>{escape(title)}</h1>'
             + byline
             + f'<p><time datetime="{escape(published_on)}">{escape(published_on)}</time></p>'
+            + video_html
             + f'<div class="approved-description">{paragraphs}</div>'
             + ('<p>Герои рассказа — семья Ланских из серии романов «Всё хорошо».</p><p>Рассказ написан для творческого конкурса <a href="https://t.me/LitResPublishing">@LitResPublishing</a>.</p>' if item.get("contest_attribution") else '')
             + '<div class="actions">'
