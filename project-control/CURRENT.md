@@ -187,3 +187,5 @@
 - 2026-12-18 correction: restore Notes to its original position immediately before the next-book section; newest-first applies only within Notes. Retain direct LitRes link, contest story and all other design. QA checks original placement and latest card.
 
 - 2026-12-20: explicit owner release ALT-001 full 4:55 video. The approved story page adds a native HTML5 video player above the unchanged story. Full media is reconstructed from 11 source parts and checked against SHA256 `14c0647d1351049cdd9b516ad898f7da0478d475cb05099552c599b2efaa3caf` in the build. No book, other notes, reader, or homepage layout changes.
+
+- 2026-12-20: owner explicitly authorizes ALT-001 metadata-only update under PSYNC-20261220-ALT001-MINIMUSICAL-POSITIONING. Identify the existing full video as «Сатирический мини-мюзикл по рассказу Ирэн Кипо» above its player and in the article SEO/OpenGraph/JSON-LD description. Preserve literary story, existing homepage cards, video master, URLs and deployment controls.

@@ -94,7 +94,10 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             f'<a class="button secondary" href="{base_url}/">О книге</a>'
         )
         video_html = ""
+        page_description = description
         if item.get("content_id") == "ALT-001":
+            video_format = "Сатирический мини-мюзикл по рассказу Ирэн Кипо"
+            page_description = f"{video_format}. {description}"
             # Exact author-approved 295.261-second publication master.
             parts_dir = src / "notes" / "alt001-media"
             parts = [parts_dir / f"full.{index:02d}.bin" for index in range(11)]
@@ -110,12 +113,13 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             if digest.hexdigest() != "14c0647d1351049cdd9b516ad898f7da0478d475cb05099552c599b2efaa3caf":
                 raise RuntimeError("ALT-001 approved video checksum mismatch")
             video_html = (
+                f'<p class="review-kind">{escape(video_format)}</p>'
                 '<video controls playsinline preload="metadata" '
                 'class="alt001-video" '
                 'src="/assets/approved/alt001-tort-na-zavtrak.mp4"></video>'
             )
         article_html = (
-            _head(title, description, canonical, base_url)
+            _head(title, page_description, canonical, base_url)
             + _header(base_url)
             + '<main id="content">'
             + '<article class="section">'
