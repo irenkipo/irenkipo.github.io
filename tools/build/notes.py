@@ -111,7 +111,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
                 raise RuntimeError("ALT-001 approved video checksum mismatch")
             video_html = (
                 '<video controls playsinline preload="metadata" '
-                'style="display:block;width:100%;max-width:420px;height:auto;margin:1rem auto" '
+                'class="alt001-video" '
                 'src="/assets/approved/alt001-tort-na-zavtrak.mp4"></video>'
             )
         article_html = (
