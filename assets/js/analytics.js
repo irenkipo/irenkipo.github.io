@@ -75,6 +75,11 @@
     if (document.body?.dataset.page === "404") return "404";
     if (location.pathname === "/") return "home";
     if (location.pathname === "/read/") return "read";
+    if (location.pathname === "/notes/") return "notes";
+    if (/^\/notes\/[^/]+\/$/.test(location.pathname)) {
+      const id = compactToken(document.body?.dataset.noteId || "", "", 9);
+      return id ? "n-" + id : "note";
+    }
     const chapter = location.pathname.match(/^\/read\/chapter-(\d{2})\/$/);
     if (chapter) return "c" + chapter[1];
     if (location.pathname === "/privacy.html") return "privacy";
