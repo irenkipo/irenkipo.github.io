@@ -352,7 +352,15 @@ async function testAnalyticsRuntime(browser) {
     if (obsoleteSubscriptionConfig) failures.push("obsolete subscription config shipped in dist");
     const noteLinks = html => [...html.matchAll(/<h3><a href="(\/notes\/[^"]+\/)">/g)].map(match => match[1]);
     const notesSection = indexHtml.match(/(<section [^>]*id="notes"[\s\S]*?<\/section>)\s*<section class="section next-book" id="texts"/)?.[1];
-    const archiveNotes = noteLinks(fs.readFileSync(path.join(root, "notes/index.html"), "utf8"));
+    const editorialIndex = fs.readFileSync(path.join(root, "notes/index.html"), "utf8");
+    const archiveNotes = noteLinks(editorialIndex);
+    for (const marker of ['id="materials"', 'id="news"', 'id="announcements"', 'href="/#texts"', 'src="/assets/js/analytics.js"', 'aria-controls="site-nav"']) {
+      if (!editorialIndex.includes(marker)) failures.push("editorial archive: missing " + marker);
+    }
+    for (const href of archiveNotes) {
+      const article = fs.readFileSync(path.join(root, href.slice(1), "index.html"), "utf8");
+      if (!/data-note-id="[^"]+"/.test(article) || !article.includes('src="/assets/js/analytics.js"')) failures.push("editorial article: missing analytics identity " + href);
+    }
     const homeNotes = notesSection ? noteLinks(notesSection) : [];
     if (!notesSection
       || homeNotes.length !== (archiveNotes.length ? 1 : 0)
