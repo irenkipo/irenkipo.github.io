@@ -8,7 +8,7 @@ import hashlib
 from pathlib import Path
 
 
-def _head(title: str, description: str, canonical: str, base_url: str, page_type: str = "article") -> str:
+def _head(title: str, description: str, canonical: str, base_url: str, page_type: str = "article", note_id: str = "") -> str:
     payload = {
         "@context": "https://schema.org",
         "@type": "BlogPosting" if page_type == "article" else "CollectionPage",
@@ -23,6 +23,7 @@ def _head(title: str, description: str, canonical: str, base_url: str, page_type
         '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">'
         '<meta name="robots" content="index,follow,max-image-preview:large">'
+        '<meta name="referrer" content="strict-origin-when-cross-origin">'
         f'<meta name="description" content="{escape(description, quote=True)}">'
         f'<title>{escape(title)} — Ирэн Кипо</title>'
         f'<link rel="canonical" href="{escape(canonical, quote=True)}">'
@@ -37,7 +38,9 @@ def _head(title: str, description: str, canonical: str, base_url: str, page_type
         '<link rel="icon" href="/assets/brand/ik-logo.jpg" type="image/jpeg">'
         '<link rel="stylesheet" href="/assets/css/site.css"><link rel="stylesheet" href="/assets/css/final.css">'
         f'<script type="application/ld+json">{json.dumps(payload, ensure_ascii=False)}</script>'
-        '</head><body>'
+        '<script src="/assets/js/site.js" defer></script>'
+        '<script src="/assets/js/analytics.js" defer></script>'
+        f'</head><body data-note-id="{escape(note_id, quote=True)}">'
     )
 
 
@@ -47,7 +50,8 @@ def _header(base_url: str) -> str:
         '<header class="site-header" id="top" aria-label="Шапка сайта">'
         f'<a class="brand" href="{base_url}/" aria-label="Ирэн Кипо — на главную">'
         '<img src="/assets/brand/ik-logo.jpg" alt="Авторский знак Ирэн Кипо" width="72" height="72"><span>Ирэн Кипо</span></a>'
-        '<nav class="nav" aria-label="Основная навигация">'
+        '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Меню</button>'
+        '<nav class="nav" id="site-nav" aria-label="Основная навигация">'
         f'<a href="{base_url}/">Главная</a><a href="{base_url}/read/">Читать</a><a href="{base_url}/notes/">Заметки</a>'
         '</nav></header>'
     )
@@ -75,6 +79,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
 
     cards = []
     rss_items = []
+    editorial_links = {"news": [], "announcement": []}
     for item in items:
         slug = item["slug"]
         title = item["title"]
@@ -83,7 +88,12 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
         canonical = f"{base_url}/notes/{slug}/"
         paragraphs = "".join(f"<p>{escape(str(p))}</p>" for p in item.get("body", []))
         collection = item.get("collection")
-        eyebrow = escape(collection) if collection else "О КНИГЕ И ВОКРУГ НЕЁ"
+        kind = item.get("kind", "story" if collection else "note")
+        if kind not in {"note", "story", "news", "announcement"}:
+            raise ValueError(f"Unknown editorial kind: {kind}")
+        eyebrow = escape(collection) if collection else {"note": "О КНИГЕ И ВОКРУГ НЕЁ", "story": "РАССКАЗЫ", "news": "НОВОСТИ", "announcement": "АНОНСЫ"}[kind]
+        if kind in editorial_links:
+            editorial_links[kind].append(f'<li><a href="/notes/{escape(slug, quote=True)}/">{escape(title)}</a></li>')
         byline = f'<p>{escape(item["author"])}</p>' if collection else ''
         book_actions = (
             f'<a class="button primary" href="{base_url}/read/chapter-01/">Читать первую главу</a>'
@@ -119,7 +129,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
                 'src="/assets/approved/alt001-tort-na-zavtrak.mp4"></video>'
             )
         article_html = (
-            _head(title, page_description, canonical, base_url)
+            _head(title, page_description, canonical, base_url, note_id=item["content_id"])
             + _header(base_url)
             + '<main id="content">'
             + '<article class="section">'
@@ -132,7 +142,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
             + ('<p>Герои рассказа — семья Ланских из серии романов «Всё хорошо».</p><p>Рассказ написан для творческого конкурса <a href="https://t.me/LitResPublishing">@LitResPublishing</a>.</p>' if item.get("contest_attribution") else '')
             + '<div class="actions">'
             + book_actions
-            + '</div></article></main>'
+            + '</div><p><a href="/notes/">Все заметки, новости и анонсы</a></p></article></main>'
             + _footer(base_url)
         )
         article_path = notes_dir / slug / "index.html"
@@ -140,7 +150,7 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
         article_path.write_text(article_html, encoding="utf-8")
         sitemap_sources.append((canonical, manifest_path))
 
-        card_cta = "Читать рассказ" if collection else "Читать заметку"
+        card_cta = {"note": "Читать заметку", "story": "Читать рассказ", "news": "Читать новость", "announcement": "Читать анонс"}[kind]
         cards.append(
             '<article class="reader-review">'
             f'<p class="review-kind">{escape(published_on)}</p>'
@@ -165,10 +175,29 @@ def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
         _head(index_title, index_description, index_canonical, base_url, "website")
         + _header(base_url)
         + '<main id="content"><section class="section reviews-section">'
-        + f'<header class="reviews-heading"><p class="eyebrow">ЗАМЕТКИ</p><h1>{escape(index_title)}</h1>'
+        + f'<header class="reviews-heading"><h1>{escape(index_title)}</h1>'
         + f'<p>{escape(index_description)}</p></header>'
+        + '<nav class="actions" aria-label="Рубрики"><a class="button secondary" href="#materials">Заметки и рассказы</a>'
+        + '<a class="button secondary" href="#news">Новости</a>'
+        + '<a class="button secondary" href="#announcements">Анонсы</a></nav>'
+        + '<div id="materials"><h2>Заметки и рассказы</h2>'
         + "".join(cards)
-        + '</section></main>'
+        + '</div></section>'
+        + '<section class="section reviews-section" id="news" aria-labelledby="news-title">'
+        + '<h2 id="news-title">Новости</h2>'
+        + ('<ul>' + "".join(editorial_links["news"]) + '</ul>' if editorial_links["news"] else '')
+        + '<article class="reader-review"><h3>Аудиокнига «В зоне видимости»</h3>'
+        + '<p>Все 11 глав доступны для бесплатного прослушивания.</p>'
+        + '<p><a href="/#read">Слушать аудиокнигу</a></p></article>'
+        + '<article class="reader-review"><h3>Музыкальный отзыв «Мы в зоне видимости»</h3>'
+        + '<p><a href="/#reviews">Послушать отзыв</a></p></article></section>'
+        + '<section class="section reviews-section" id="announcements" aria-labelledby="announcements-title">'
+        + '<h2 id="announcements-title">Анонсы</h2>'
+        + ('<ul>' + "".join(editorial_links["announcement"]) + '</ul>' if editorial_links["announcement"] else '')
+        + '<article class="reader-review"><h3>«Правила игры»</h3>'
+        + '<p>Вторая книга серии «Всё хорошо» — в работе.</p>'
+        + '<p><a class="button primary" href="/#texts">Подписаться на новости о выходе книги</a></p>'
+        + '</article></section></main>'
         + _footer(base_url)
     )
     (notes_dir / "index.html").write_text(index_html, encoding="utf-8")
