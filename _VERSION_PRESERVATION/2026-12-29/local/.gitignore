@@ -1,0 +1,16 @@
+dist/
+reports/
+tools/.build/
+tools/.qa/
+tools/qa/node_modules/
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*token*
+incoming/audio/*
+!incoming/audio/README.txt
+# Local audiobook media: verified masters remain outside Git until media hosting is approved.
+src/assets/audio/*.mp3
+!src/assets/audio/audio-manifest.json
