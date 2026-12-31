@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # Toronto noon editorial slots; existing deployment still applies all QA.
+    - cron: '0 12 1,5,9,13,17,21,25,29 * *'
+      timezone: 'America/Toronto'
 
 permissions:
   contents: read
@@ -29,6 +33,8 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: tools/qa/package-lock.json
+      - name: Verify scheduled editorial release gates
+        run: python3 tools/build/test_notes_schedule.py
       - name: Build dist
         run: python3 tools/build/build-site.py
       - name: Install locked QA dependencies
@@ -46,6 +52,8 @@ jobs:
         env:
           PLAYWRIGHT_BROWSER: chromium
         run: node tools/qa/e2e-closeout.cjs
+      - name: Verify history scanner fallback
+        run: node tools/qa/test-history-patch-scan.cjs
       - name: Scan current tree and Git history
         run: node tools/qa/security-scan.cjs
       - name: Upload Pages artifact

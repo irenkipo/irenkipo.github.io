@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
+const { scanCommitPatches } = require("./history-patch-scan.cjs");
 
 const root = path.resolve(__dirname, "../..");
 const excluded = new Set([".git", "dist", "node_modules", "reports"]);
@@ -42,12 +43,12 @@ const commits = spawnSync("git", ["-C", root, "log", "--all", "--format=%H"], { 
 if (commits.status !== 0) throw new Error("Unable to enumerate Git history");
 const matchedHistoryTypes = new Set();
 for (const commit of commits.stdout.split(/\r?\n/).filter(Boolean)) {
-  const patch = spawnSync("git", ["-C", root, "log", "-1", "--patch", "--no-ext-diff", "--text", "--format=commit:%H", commit], { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  if (patch.status !== 0) throw new Error("Unable to scan Git history content for " + commit);
-  for (const [type, pattern] of patterns) {
-    pattern.lastIndex = 0;
-    if (pattern.test(patch.stdout)) matchedHistoryTypes.add(type);
-  }
+  scanCommitPatches(root, commit, text => {
+    for (const [type, pattern] of patterns) {
+      pattern.lastIndex = 0;
+      if (pattern.test(text)) matchedHistoryTypes.add(type);
+    }
+  });
 }
 const historyFindings = [...matchedHistoryTypes].map(type => ({ type, location: "git-history" }));
 const report = { pass: findings.length === 0 && historyFindings.length === 0 && suspiciousHistoryFiles.length === 0, currentFindings: findings, historyFindings, suspiciousHistoryFiles };

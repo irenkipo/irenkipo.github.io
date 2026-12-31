@@ -24,6 +24,10 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: tools/qa/package-lock.json
+      - name: Verify history scanner fallback
+        run: node tools/qa/test-history-patch-scan.cjs
+      - name: Verify scheduled editorial release gates
+        run: python3 tools/build/test_notes_schedule.py
       - name: Build deploy artifact
         run: python3 tools/build/build-site.py
       - name: Install locked QA dependencies

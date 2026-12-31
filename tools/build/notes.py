@@ -67,10 +67,34 @@ def _footer(base_url: str) -> str:
     )
 
 
+def visible_notes(items: list[dict], now: datetime | None = None) -> list[dict]:
+    """The existing APPROVED registry is authoritative; future scheduled notes stay hidden."""
+    instant = now if now is not None else datetime.now(timezone.utc)
+    if instant.tzinfo is None or instant.utcoffset() is None:
+        raise ValueError("Scheduled editorial clock must be timezone-aware")
+    visible = []
+    for item in items:
+        if item.get("status") != "APPROVED":
+            continue
+        publish_at = item.get("publish_at")
+        if publish_at is not None:
+            if not isinstance(publish_at, str):
+                raise ValueError("Invalid editorial publish_at")
+            due = datetime.fromisoformat(publish_at)
+            if due.tzinfo is None or due.utcoffset() is None:
+                raise ValueError("Editorial publish_at requires an explicit UTC offset")
+            if due.date().isoformat() != item.get("published_on"):
+                raise ValueError("Editorial date and publish_at disagree")
+            if instant < due:
+                continue
+        visible.append(item)
+    return visible
+
+
 def build_notes(src: Path, dist: Path, base_url: str) -> list[tuple[str, Path]]:
     manifest_path = src / "notes" / "notes.json"
     data = json.loads(manifest_path.read_text(encoding="utf-8"))
-    items = [item for item in data.get("items", []) if item.get("status") == "APPROVED"]
+    items = visible_notes(data.get("items", []))
     items.sort(key=lambda item: (item.get("published_on", ""), item.get("content_id", "")), reverse=True)
 
     notes_dir = dist / "notes"
