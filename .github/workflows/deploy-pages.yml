@@ -52,6 +52,8 @@ jobs:
         env:
           PLAYWRIGHT_BROWSER: chromium
         run: node tools/qa/e2e-closeout.cjs
+      - name: Verify history scanner fallback
+        run: node tools/qa/test-history-patch-scan.cjs
       - name: Scan current tree and Git history
         run: node tools/qa/security-scan.cjs
       - name: Upload Pages artifact
